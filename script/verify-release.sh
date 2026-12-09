@@ -8,8 +8,9 @@
 #   3. npm ci
 #   4. lint without auto-fix (plain `vue-cli-service lint` rewrites files)
 #   5. production build
-#   6. the build did not modify tracked files
-#   7. npm audit --omit=dev, checked against script/audit-allowlist.json
+#   6. regression checks for the vue-i18n mitigation and audit policy
+#   7. the build did not modify tracked files
+#   8. npm audit --omit=dev, checked against the release policy
 #
 # Usage: script/verify-release.sh [--allow-dirty]
 #
@@ -63,6 +64,9 @@ npm run lint -- --no-fix || fail "lint"
 step "Production build"
 NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--openssl-legacy-provider" npm run build || fail "production build"
 [ -f dist/index.html ] || fail "dist/index.html was not produced"
+
+step "Dependency audit regression tests"
+node --test script/check-audit.test.js || fail "dependency audit regression tests"
 
 step "Working tree after build"
 tree_after="$(git status --porcelain)"
