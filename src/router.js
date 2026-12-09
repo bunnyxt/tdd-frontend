@@ -18,6 +18,7 @@ const AidBvidConvert = () => import('./components/page/tool/AidBvidConvert');
 const TsConvert = () => import('./components/page/tool/TsConvert');
 const VideoCompare = () => import('./components/page/tool/VideoCompare');
 const TextAbidDescriptionReplacement = () => import('./components/page/tool/TextAbidDescriptionReplacement');
+const NewYearVideoRecordSnapshot = () => import('./components/page/datasets/NewYearVideoRecordSnapshot');
 const AboutHome = () => import('./components/page/about/AboutHome');
 const ContactUs = () => import('./components/page/about/ContactUs');
 const UpdateLog = () => import('./components/page/about/UpdateLog');
@@ -98,6 +99,15 @@ export default new VueRouter({
     }, {
       path: '/tool/text-abid-description-replacement',
       component: TextAbidDescriptionReplacement,
+    }, {
+      path: '/datasets',
+      redirect: '/datasets/new-year-video-record-snapshot',
+    }, {
+      path: '/datasets/new-year-video-snapshot',
+      redirect: '/datasets/new-year-video-record-snapshot',
+    }, {
+      path: '/datasets/new-year-video-record-snapshot',
+      component: NewYearVideoRecordSnapshot,
     }, {
       path: '/about',
       component: AboutHome,

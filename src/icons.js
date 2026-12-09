@@ -74,6 +74,12 @@ export {
   default as DownloadOutline
 } from '@ant-design/icons/lib/outline/DownloadOutline';
 export {
+  default as SafetyOutline
+} from '@ant-design/icons/lib/outline/SafetyOutline';
+export {
+  default as CopyOutline
+} from '@ant-design/icons/lib/outline/CopyOutline';
+export {
   default as ArrowRightOutline
 } from '@ant-design/icons/lib/outline/ArrowRightOutline';
 export {
