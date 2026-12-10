@@ -85,6 +85,9 @@ export default {
     if (!video) {
       return tagList;
     }
+    if (video.tracked === false) {
+      tagList.push({ title: '已停止追踪', color: '#8c8c8c' });
+    }
     switch (video.isvc) {
       case 1:
       case 2:
