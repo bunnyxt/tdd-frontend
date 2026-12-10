@@ -82,11 +82,11 @@
         </a-button>
       </div>
       <a-alert class="row-limit" type="warning" show-icon
-               :message="$t('excelLimit')" :description="$t('checkRows')" />
+               :message="$t('excelLimit')" :description="rowWarning" />
       <a-collapse :default-active-key="['scope']">
         <a-collapse-panel key="scope" :header="$t('scope')">
           <p><strong>{{ $t('selection') }}</strong> {{ $t('filter') }}</p>
-          <p v-for="key in ['coverage', 'first', 'nearest', 'unavailable']" :key="key">{{ $t(key) }}</p>
+          <p v-for="key in ['coverage', 'first', 'exceptions', 'nearest', 'unavailable']" :key="key">{{ $t(key) }}</p>
         </a-collapse-panel>
         <a-collapse-panel key="fields" :header="$t('fields')">
           <p v-for="field in fields" :key="field.name">
@@ -140,6 +140,13 @@ export default {
   computed: {
     english() {
       return this.$i18n.locale === 'en';
+    },
+    rowWarning() {
+      const advice = this.$t('checkRows');
+      if (!this.manifest) return advice;
+      const largest = this.manifest.years.reduce((a, b) => a.main.videos >= b.main.videos ? a : b);
+      const count = (largest.main.videos + 1).toLocaleString('en-US');
+      return this.$t('largestMain', { year: largest.year, count }) + ' ' + advice;
     },
   },
   created() {
