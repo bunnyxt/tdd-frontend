@@ -1,6 +1,7 @@
 const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 const { IgnorePlugin } = require('webpack');
 const path = require("path");
+const i18nEntry = require.resolve('vue-i18n/dist/vue-i18n.esm.js');
 
 for (const name of (['serve', 'build'].includes(process.argv[2])
   ? ['VUE_APP_API_BASE_URL', 'VUE_APP_LEGACY_API_BASE_URL'] : [])) {
@@ -20,6 +21,13 @@ const analyzerPlugins = process.env.npm_config_report
 module.exports = {
   productionSourceMap: false,
   configureWebpack: {
+    module: {
+      rules: [{
+        enforce: 'pre',
+        test: file => file === i18nEntry,
+        loader: require.resolve('./script/strip-i18n-formats'),
+      }],
+    },
     resolve: {
       alias: {
         '@ant-design/icons/lib/dist$': path.resolve(__dirname, './src/icons.js')  // partial import icons

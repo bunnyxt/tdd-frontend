@@ -39,3 +39,14 @@ or a root-relative path and are embedded in the build; do not put secrets in the
 environment, set both variables in `.env.<mode>.local` and use
 `NODE_ENV=production NODE_OPTIONS=--openssl-legacy-provider npm run build -- --mode <mode>`.
 Other modes have no production API fallback.
+
+## Vue 2 translation dependency
+
+The build pins `vue-i18n` to 8.28.2 and strips its unused `mergeDateTimeFormat`
+and `mergeNumberFormat` methods to mitigate
+[GHSA-mp7h-j8pr-w35w](https://github.com/advisories/GHSA-mp7h-j8pr-w35w).
+The installed package still triggers a high finding in `npm audit`.
+`npm run verify:release` checks the exact dependency and advisory, exercises
+language switching, and scans the emitted scripts before accepting this finding.
+Other high and critical findings still block release. Reassess the mitigation
+when upgrading the dependency or adding dynamic locale formats.
