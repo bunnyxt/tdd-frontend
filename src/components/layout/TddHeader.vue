@@ -1,29 +1,27 @@
 <i18n src="@/i18n/common.json"></i18n>
 
 <template>
-  <div>
+  <div :class="{ 'mobile-header-wrapper': $store.getters.clientMode === 'MOBILE' }">
     <template v-if="this.$store.getters.clientMode === 'MOBILE'">
-      <div :style="{ position: 'fixed', zIndex: 30, width: '100%' }">
-        <tdd-language-select-banner ref="banner" /><!-- bug: will lead to cover some content -->
-        <a-layout-header class="mobile-header">
-          <a-icon
-            class="trigger mobile-header-menu-icon"
-            :type="this.$store.state.isMenuSliderVisible ? 'menu-fold' : 'menu-unfold'"
-            @click="() => this.$store.commit('changeMenuSliderVisibility')"
-          />
-          <img
-            class="mobile-header-logo"
-            :src="logo_small"
-            @click="() => this.$router.push('/')"
-          />
-          <button
-            class="mobile-header-user-avatar"
-            type="button"
-            :aria-label="$t('login')"
-            @click="showUserNotice = true"
-          ><a-icon type="user" /></button>
-        </a-layout-header>
-      </div>
+      <tdd-language-select-banner ref="banner" />
+      <a-layout-header class="mobile-header">
+        <a-icon
+          class="trigger mobile-header-menu-icon"
+          :type="this.$store.state.isMenuSliderVisible ? 'menu-fold' : 'menu-unfold'"
+          @click="() => this.$store.commit('changeMenuSliderVisibility')"
+        />
+        <img
+          class="mobile-header-logo"
+          :src="logo_small"
+          @click="() => this.$router.push('/')"
+        />
+        <button
+          class="mobile-header-user-avatar"
+          type="button"
+          :aria-label="$t('login')"
+          @click="showUserNotice = true"
+        ><a-icon type="user" /></button>
+      </a-layout-header>
     </template>
     <template v-else>
       <tdd-language-select-banner ref="banner" />
@@ -34,6 +32,7 @@
           @click="() => this.$router.push('/')"
         />
         <a-menu
+          class="desktop-header-menu"
           theme="dark"
           mode="horizontal"
           :selectedKeys="selectedKeys"
@@ -53,6 +52,9 @@
           </a-menu-item>
           <a-menu-item key="tool">
             <router-link to="/tool">{{ $t('page_name.tool') }}</router-link>
+          </a-menu-item>
+          <a-menu-item key="datasets">
+            <router-link to="/datasets">{{ $t('page_name.datasets') }}</router-link>
           </a-menu-item>
           <a-menu-item key="about">
             <router-link to="/about">{{ $t('page_name.about') }}</router-link>
@@ -113,6 +115,8 @@ export default {
         keys = ['sprint'];
       } else if (path.startsWith('/tool')) {
         keys = ['tool'];
+      } else if (path.startsWith('/datasets')) {
+        keys = ['datasets'];
       } else if (path.startsWith('/about')) {
         keys = ['about'];
       }
@@ -128,6 +132,12 @@ export default {
 </script>
 
 <style scoped>
+.mobile-header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
 .mobile-header {
   padding: 0;
 }
@@ -182,5 +192,16 @@ export default {
 
 .ant-menu-item {
   padding: 0 12px;
+}
+
+/* Reserve space for the logo and login button before the menu overflows. */
+.desktop-header-menu {
+  width: calc(100% - 124px);
+}
+
+@media only screen and (max-width: 820px) {
+  .desktop-header-menu .ant-menu-item {
+    padding: 0 6px;
+  }
 }
 </style>

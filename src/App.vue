@@ -5,7 +5,7 @@
       <tdd-video-detail-drawer />
       <a-layout>
         <tdd-header ref="header" />
-        <a-layout-content :style="{padding: layoutPadding, marginTop: layoutMarginTop, marginBottom: '-120px'}">
+        <a-layout-content :style="{padding: layoutPadding, marginBottom: '-120px'}">
           <keep-alive>
             <router-view v-if="$route.meta.keepAlive" v-wechat-title="$route.meta.title"></router-view>
           </keep-alive>
@@ -38,9 +38,6 @@ export default {
   computed: {
     layoutPadding: function () {
       return this.$util.calcLayoutPadding(this.$store.state.clientWidth);
-    },
-    layoutMarginTop: function () {
-      return this.$store.getters.clientMode === 'MOBILE' ? '64px' : '0';
     },
     locale: function () {
       return this.$store.getters.i18nLocale === 'zh' ? zhCN : enUS;

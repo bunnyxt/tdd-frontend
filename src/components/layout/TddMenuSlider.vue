@@ -21,6 +21,7 @@
         <a-menu-item key="member">{{ $t('page_name.member') }}</a-menu-item>
         <a-menu-item key="sprint">{{ $t('page_name.sprint') }}</a-menu-item>
         <a-menu-item key="tool">{{ $t('page_name.tool') }}</a-menu-item>
+        <a-menu-item key="datasets">{{ $t('page_name.datasets') }}</a-menu-item>
         <a-menu-item key="about">{{ $t('page_name.about') }}</a-menu-item>
       </a-menu>
     </div>
@@ -47,6 +48,8 @@ export default {
         keys = ['sprint'];
       } else if (path.startsWith('/tool')) {
         keys = ['tool'];
+      } else if (path.startsWith('/datasets')) {
+        keys = ['datasets'];
       } else if (path.startsWith('/about')) {
         keys = ['about'];
       }
@@ -58,6 +61,7 @@ export default {
       this.$store.commit('changeMenuSliderVisibility');
     },
     handleMenuClick(e) {
+      this.drawerCloseHandler();
       switch (e.key) {
         case "home":
           this.$router.push("/");
@@ -73,6 +77,11 @@ export default {
           break;
         case "tool":
           this.$router.push("/tool");
+          break;
+        case "datasets":
+          if (!this.selectedKeys.includes('datasets')) {
+            this.$router.push("/datasets");
+          }
           break;
         case "about":
           this.$router.push("/about");
