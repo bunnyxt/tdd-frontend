@@ -43,6 +43,13 @@
         banner
       />
       <a-alert
+        v-if="video.tracked === false"
+        type="warning"
+        :message="$t('video_detail.untracked_prompt')"
+        style="margin-bottom: 12px;"
+        banner
+      />
+      <a-alert
         v-if="video.state === -4"
         type="error"
         style="margin-bottom: 12px;"
