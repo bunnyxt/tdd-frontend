@@ -400,8 +400,8 @@ export default {
           value: '1',
           default: '1',
           toQueryEntry: function (value) {
-            if (value === '1') {
-              return null;  // the API returns tracked videos only by default
+            if (value === '-1') {
+              return null;  // the API returns every video when tracked is omitted
             }
             return ['tracked', value];
           },
