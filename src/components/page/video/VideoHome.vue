@@ -26,6 +26,12 @@
         "today": "本日新作",
         "others": "其他视频"
       },
+      "tracked": {
+        "label": "追踪状态",
+        "tracked": "追踪中",
+        "untracked": "已停止追踪",
+        "all": "全部"
+      },
       "sort_by": {
         "label": "排序依据"
       },
@@ -82,6 +88,12 @@
         "this_week": "This Week",
         "today": "Today",
         "others": "Others"
+      },
+      "tracked": {
+        "label": "Tracking",
+        "tracked": "Tracked",
+        "untracked": "No Longer Tracked",
+        "all": "All"
       },
       "sort_by": {
         "label": "Sort By"
@@ -179,6 +191,16 @@
                   <a-radio value="1">{{ $t('filter.recent.this_week') }}</a-radio>
                   <a-radio value="2">{{ $t('filter.recent.today') }}</a-radio>
                   <a-radio value="0">{{ $t('filter.recent.others') }}</a-radio>
+                </a-radio-group>
+              </td>
+            </tr>
+            <tr>
+              <td>{{ $t('filter.tracked.label') }}</td>
+              <td>
+                <a-radio-group name="queryParameterTrackedRadioGroup" v-model="queryParameter.tracked.value">
+                  <a-radio value="1">{{ $t('filter.tracked.tracked') }}</a-radio>
+                  <a-radio value="0">{{ $t('filter.tracked.untracked') }}</a-radio>
+                  <a-radio value="-1">{{ $t('filter.tracked.all') }}</a-radio>
                 </a-radio-group>
               </td>
             </tr>
@@ -312,6 +334,7 @@
 
 <script>
 import { Modal } from 'ant-design-vue';
+import VueRouter from 'vue-router';
 import moment from 'moment';
 import TddVideoList from "../../common/TddVideoList";
 import TddVideoAbidAutoComplete from "@/components/common/TddVideoAbidAutoComplete";
@@ -330,6 +353,7 @@ export default {
       pubdateEndOpen: false,
       pubdateSelectValue: undefined,
       videoTotalCount: 0,
+      loadedFullPath: null,  // the list URL whose query is currently applied
       mainProp: 'view',
       queryParameter: {
         vc: {
@@ -369,6 +393,19 @@ export default {
               return null;
             }
             return ['recent', value];
+          },
+        },
+        tracked: {
+          label: '追踪状态',
+          type: 'category',
+          allowedValues: ['-1', '0', '1'],
+          value: '1',
+          default: '1',
+          toQueryEntry: function (value) {
+            if (value === '-1') {
+              return null;  // the API returns every video when tracked is omitted
+            }
+            return ['tracked', value];
           },
         },
         order_by: {
@@ -500,6 +537,7 @@ export default {
       }${this.jumpVideoTargetIdObj.id}`);
     },
     init: function (queryObj) {
+      this.loadedFullPath = this.$route.fullPath;
       // set page query entries to queryParameter
       for (let [key, value] of Object.entries(queryObj)) {
         if (Object.keys(this.queryParameter).includes(key)) {
@@ -533,9 +571,7 @@ export default {
           ).replace(/(；$)/g, '。'),
           okText: '重置搜索参数',
           onOk: function () {
-            that.$router.push('/video');
-            that.resetQueryParameters();
-            that.fetchVideoList();
+            that.goToListUrl('/video');
           },
         });
         return;
@@ -671,10 +707,20 @@ export default {
         }
       }
       url = url.substring(0, url.length - 1);
-      // update url
-      this.$router.push(url);
-      // go fetch video list
-      this.fetchVideoList();  // TODO due to keepAlive: true we need this, remove this in the future
+      // the route watcher applies the new query and fetches
+      this.goToListUrl(url);
+    },
+    goToListUrl: function (url) {
+      this.$router.push(url).catch(error => {
+        if (VueRouter.isNavigationFailure(error, VueRouter.NavigationFailureType.duplicated)) {
+          // same URL again: no route change, so reload it here
+          this.reloadFromRoute();
+        }
+      });
+    },
+    reloadFromRoute: function () {
+      this.resetQueryParameters();
+      this.init(this.$route.query);
     },
     resetQueryParameters: function() {
       for (const parameter of Object.keys(this.queryParameter)) {
@@ -691,10 +737,18 @@ export default {
         url += `${key}=${encodeURI(String(value))}&`;
       }
       url += `pn=${nextPnValue}`;  // only change pn
-      // update url
-      this.$router.push(url);
-      // use new this.$route.query object, overwrite existed this.queryParameter and then this.fetchVideoList()
-      this.init(this.$route.query);  // TODO due to keepAlive: true we need this, remove this in the future
+      // the route watcher applies the new query and fetches
+      this.goToListUrl(url);
+    },
+  },
+  watch: {
+    // The page is kept alive, so browser back/forward and links to another
+    // /video query reuse this instance: re-apply the URL from the defaults.
+    // Returning from another page to the same URL keeps the loaded list.
+    '$route': function (to) {
+      if (to.path === '/video' && to.fullPath !== this.loadedFullPath) {
+        this.reloadFromRoute();
+      }
     },
   },
   created() {
