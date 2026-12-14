@@ -334,6 +334,7 @@
 
 <script>
 import { Modal } from 'ant-design-vue';
+import VueRouter from 'vue-router';
 import moment from 'moment';
 import TddVideoList from "../../common/TddVideoList";
 import TddVideoAbidAutoComplete from "@/components/common/TddVideoAbidAutoComplete";
@@ -352,6 +353,7 @@ export default {
       pubdateEndOpen: false,
       pubdateSelectValue: undefined,
       videoTotalCount: 0,
+      loadedFullPath: null,  // the list URL whose query is currently applied
       mainProp: 'view',
       queryParameter: {
         vc: {
@@ -535,6 +537,7 @@ export default {
       }${this.jumpVideoTargetIdObj.id}`);
     },
     init: function (queryObj) {
+      this.loadedFullPath = this.$route.fullPath;
       // set page query entries to queryParameter
       for (let [key, value] of Object.entries(queryObj)) {
         if (Object.keys(this.queryParameter).includes(key)) {
@@ -568,9 +571,7 @@ export default {
           ).replace(/(；$)/g, '。'),
           okText: '重置搜索参数',
           onOk: function () {
-            that.$router.push('/video');
-            that.resetQueryParameters();
-            that.fetchVideoList();
+            that.goToListUrl('/video');
           },
         });
         return;
@@ -706,10 +707,20 @@ export default {
         }
       }
       url = url.substring(0, url.length - 1);
-      // update url
-      this.$router.push(url);
-      // go fetch video list
-      this.fetchVideoList();  // TODO due to keepAlive: true we need this, remove this in the future
+      // the route watcher applies the new query and fetches
+      this.goToListUrl(url);
+    },
+    goToListUrl: function (url) {
+      this.$router.push(url).catch(error => {
+        if (VueRouter.isNavigationFailure(error, VueRouter.NavigationFailureType.duplicated)) {
+          // same URL again: no route change, so reload it here
+          this.reloadFromRoute();
+        }
+      });
+    },
+    reloadFromRoute: function () {
+      this.resetQueryParameters();
+      this.init(this.$route.query);
     },
     resetQueryParameters: function() {
       for (const parameter of Object.keys(this.queryParameter)) {
@@ -726,10 +737,18 @@ export default {
         url += `${key}=${encodeURI(String(value))}&`;
       }
       url += `pn=${nextPnValue}`;  // only change pn
-      // update url
-      this.$router.push(url);
-      // use new this.$route.query object, overwrite existed this.queryParameter and then this.fetchVideoList()
-      this.init(this.$route.query);  // TODO due to keepAlive: true we need this, remove this in the future
+      // the route watcher applies the new query and fetches
+      this.goToListUrl(url);
+    },
+  },
+  watch: {
+    // The page is kept alive, so browser back/forward and links to another
+    // /video query reuse this instance: re-apply the URL from the defaults.
+    // Returning from another page to the same URL keeps the loaded list.
+    '$route': function (to) {
+      if (to.path === '/video' && to.fullPath !== this.loadedFullPath) {
+        this.reloadFromRoute();
+      }
     },
   },
   created() {
