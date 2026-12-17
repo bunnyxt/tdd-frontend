@@ -16,7 +16,8 @@
     "compare_banner_click_to": "点此",
     "compare_banner_click_to_add": "添加",
     "compare_banner_added_click_to": "已添加，点此",
-    "compare_banner_added_click_to_remove": "移除"
+    "compare_banner_added_click_to_remove": "移除",
+    "video_log": "日志"
   },
   "en": {
     "fetching_video_info_prompt": "Now fetching info of video {0}...",
@@ -33,7 +34,8 @@
     "compare_banner_click_to": "Click to ",
     "compare_banner_click_to_add": "add",
     "compare_banner_added_click_to": "Added, click to ",
-    "compare_banner_added_click_to_remove": "remove"
+    "compare_banner_added_click_to_remove": "remove",
+    "video_log": "Log"
   }
 }
 </i18n>
@@ -197,6 +199,7 @@
                     <a-menu-item key="recordTable"> <a-icon type="table" />{{ $t('video_detail.detailed_data') }} </a-menu-item>
                     <a-menu-item key="zkCalc"> <a-icon type="calculator" />{{ $t('video_detail.zk_calc') }} </a-menu-item>
                     <a-menu-item key="recordSaver"> <a-icon type="download" />{{ $t('video_detail.data_download') }} </a-menu-item>
+                    <a-menu-item key="videoLog"> <a-icon type="history" />{{ $t('video_log') }} </a-menu-item>
                   </a-menu>
                   <div style="margin-top: 8px; padding-left: 12px; border-bottom: 1px solid #e8e8e8">
                     <a-popover placement="bottomRight" trigger="click">
@@ -265,6 +268,9 @@
                 <div v-show="currentDataCategory.indexOf('recordSaver') !== -1">
                   <tdd-video-record-saver :video-records="videoRecords" />
                 </div>
+                <div v-if="videoLogEntered" v-show="currentDataCategory.indexOf('videoLog') !== -1">
+                  <video-detail-log-table :aid="aid" />
+                </div>
               </a-spin>
             </div>
           </div>
@@ -276,6 +282,7 @@
 
 <script>
 import VideoDetailHistoryTable from "./VideoDetailHistoryTable";
+import VideoDetailLogTable from "./VideoDetailLogTable";
 import TddVideoRecordSaver from "../../common/TddVideoRecordSaver";
 import TddVideoRecordZkCalc from "../../common/TddVideoRecordZkCalc";
 import TddVideoDescription from "../../common/TddVideoDescription";
@@ -289,6 +296,7 @@ export default {
   name: 'VideoDetail',
   components: {
     VideoDetailHistoryTable,
+    VideoDetailLogTable,
     TddVideoRecordSaver,
     TddVideoRecordZkCalc,
     TddVideoDescription,
@@ -312,6 +320,8 @@ export default {
       // video records related end
       currentDataCategory: ['recordChart'],
       recordChartEnterCount: 1,
+      // load the video log only once its tab is opened
+      videoLogEntered: false,
       // video compare list related
       inVideoCompareList: false,
     }
@@ -365,6 +375,9 @@ export default {
     currentDataCategory: function () {
       if (this.currentDataCategory.indexOf('recordChart') !== -1) {
         this.recordChartEnterCount++;
+      }
+      if (this.currentDataCategory.indexOf('videoLog') !== -1) {
+        this.videoLogEntered = true;
       }
     },
     _clientMode: function () {
