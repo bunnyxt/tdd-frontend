@@ -17,7 +17,7 @@
     "compare_banner_click_to_add": "添加",
     "compare_banner_added_click_to": "已添加，点此",
     "compare_banner_added_click_to_remove": "移除",
-    "video_log": "日志"
+    "info_history": "信息变更"
   },
   "en": {
     "fetching_video_info_prompt": "Now fetching info of video {0}...",
@@ -35,7 +35,7 @@
     "compare_banner_click_to_add": "add",
     "compare_banner_added_click_to": "Added, click to ",
     "compare_banner_added_click_to_remove": "remove",
-    "video_log": "Log"
+    "info_history": "Info History"
   }
 }
 </i18n>
@@ -199,7 +199,7 @@
                     <a-menu-item key="recordTable"> <a-icon type="table" />{{ $t('video_detail.detailed_data') }} </a-menu-item>
                     <a-menu-item key="zkCalc"> <a-icon type="calculator" />{{ $t('video_detail.zk_calc') }} </a-menu-item>
                     <a-menu-item key="recordSaver"> <a-icon type="download" />{{ $t('video_detail.data_download') }} </a-menu-item>
-                    <a-menu-item key="videoLog"> <a-icon type="history" />{{ $t('video_log') }} </a-menu-item>
+                    <a-menu-item key="videoLog"> <a-icon type="history" />{{ $t('info_history') }} </a-menu-item>
                   </a-menu>
                   <div style="margin-top: 8px; padding-left: 12px; border-bottom: 1px solid #e8e8e8">
                     <a-popover placement="bottomRight" trigger="click">

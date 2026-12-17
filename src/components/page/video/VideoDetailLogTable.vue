@@ -2,9 +2,9 @@
 <i18n>
 {
   "zh": {
-    "fetching_video_log_prompt": "正在获取视频日志...",
-    "video_log_empty": "该视频暂无日志记录",
-    "video_log_fetch_failed": "获取视频日志失败",
+    "fetching_video_log_prompt": "正在获取视频信息变更历史数据...",
+    "video_log_empty": "该视频暂无信息变更记录",
+    "video_log_fetch_failed": "获取视频信息变更历史数据失败",
     "retry": "重试",
     "pagi_total": "共 {total} 条记录",
     "change": "变化",
@@ -15,9 +15,9 @@
     "tracked_no": "未追踪"
   },
   "en": {
-    "fetching_video_log_prompt": "Now fetching video log...",
-    "video_log_empty": "No log entries for this video.",
-    "video_log_fetch_failed": "Failed to fetch video log",
+    "fetching_video_log_prompt": "Now fetching info history of this video...",
+    "video_log_empty": "No info history for this video.",
+    "video_log_fetch_failed": "Failed to fetch info history of this video",
     "retry": "Retry",
     "pagi_total": "{total} records in total",
     "change": "Change",
