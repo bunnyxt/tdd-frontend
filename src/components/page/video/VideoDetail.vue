@@ -16,7 +16,8 @@
     "compare_banner_click_to": "点此",
     "compare_banner_click_to_add": "添加",
     "compare_banner_added_click_to": "已添加，点此",
-    "compare_banner_added_click_to_remove": "移除"
+    "compare_banner_added_click_to_remove": "移除",
+    "info_history": "信息变更"
   },
   "en": {
     "fetching_video_info_prompt": "Now fetching info of video {0}...",
@@ -33,7 +34,8 @@
     "compare_banner_click_to": "Click to ",
     "compare_banner_click_to_add": "add",
     "compare_banner_added_click_to": "Added, click to ",
-    "compare_banner_added_click_to_remove": "remove"
+    "compare_banner_added_click_to_remove": "remove",
+    "info_history": "Info History"
   }
 }
 </i18n>
@@ -181,99 +183,102 @@
         </div>
         <div class="section-separator"></div>
         <div class="section-block">
-          <div v-if="isLoadingCurrentVideoRecordsBrief">
-            <a-spin :spinning="true">
-              正在获取<video-detail-video-id-link :aid="aid" :bvid="bvid" :from-bvid="fromBvid" />的历史数据
-            </a-spin>
+          <div style="margin-bottom: 16px; display: flex">
+            <a-menu
+              v-model="currentDataCategory"
+              mode="horizontal"
+              :style="{ width: hasVideoRecords ? `calc(100% - ${$store.getters.clientMode === 'MOBILE' ? 46 : 122}px)` : '100%' }"
+            >
+              <a-menu-item key="recordChart"> <a-icon type="line-chart" />{{ $t('video_detail.history_trending') }} </a-menu-item>
+              <a-menu-item key="recordTable"> <a-icon type="table" />{{ $t('video_detail.detailed_data') }} </a-menu-item>
+              <a-menu-item key="zkCalc"> <a-icon type="calculator" />{{ $t('video_detail.zk_calc') }} </a-menu-item>
+              <a-menu-item key="recordSaver"> <a-icon type="download" />{{ $t('video_detail.data_download') }} </a-menu-item>
+              <a-menu-item key="videoLog"> <a-icon type="history" />{{ $t('info_history') }} </a-menu-item>
+            </a-menu>
+            <div v-if="hasVideoRecords" style="margin-top: 8px; padding-left: 12px; border-bottom: 1px solid #e8e8e8">
+              <a-popover placement="bottomRight" trigger="click">
+                <a-button>
+                  <a-icon type="filter" /> {{ $store.getters.clientMode === 'MOBILE' ? '' : $t('data_selection') }}
+                </a-button>
+                <div slot="content">
+                  <a-spin :spinning="isLoadingVideoRecords">
+                    <div style="margin-bottom: 12px">
+                      <a-checkbox
+                        v-model="enableCurrentVideoRecords"
+                        @change="enableCurrentVideoRecordsCheckboxChangeHandler"
+                        style="margin-bottom: 4px"
+                      >{{ $t('recent_data') }}</a-checkbox>
+                      <div style="margin-bottom: 4px">
+                        {{ $t('data_total_already_loaded_prompt', { total: currentVideoRecordsTotalCount, loaded: currentVideoRecords.length }) }}
+                      </div>
+                      <div>
+                        <a-button
+                          type="link"
+                          size="small"
+                          :disabled="currentVideoRecordsTotalLoaded"
+                          @click="getCurrentVideoRecordsTotal(aid)"
+                        >{{ $t('load_all') }}</a-button>
+                        <a-button
+                          type="link"
+                          size="small"
+                          @click="updateCurrentVideoRecords(aid)"
+                        >{{ $t('refresh_data') }}</a-button>
+                      </div>
+                    </div>
+                  </a-spin>
+                </div>
+              </a-popover>
+            </div>
           </div>
-          <div v-else>
-            <div v-if="videoRecords.length === 0">
+          <!-- record data and info history load independently, so either can be shown without the other -->
+          <div v-show="!isVideoLogCategory">
+            <div v-if="isLoadingCurrentVideoRecordsBrief">
+              <a-spin :spinning="true">
+                正在获取<video-detail-video-id-link :aid="aid" :bvid="bvid" :from-bvid="fromBvid" />的历史数据
+              </a-spin>
+            </div>
+            <div v-else-if="videoRecords.length === 0">
               <a-alert banner>
                 没有找到<video-detail-video-id-link :aid="aid" :bvid="bvid" :from-bvid="fromBvid" />的历史数据
               </a-alert>
             </div>
-            <div v-else>
-              <a-spin :spinning="isLoadingVideoRecords">
-                <div style="margin-bottom: 16px; display: flex">
-                  <a-menu
-                    v-model="currentDataCategory"
-                    mode="horizontal"
-                    :style="{ width: `calc(100% - ${$store.getters.clientMode === 'MOBILE' ? 46 : 122}px)` }"
-                  >
-                    <a-menu-item key="recordChart"> <a-icon type="line-chart" />{{ $t('video_detail.history_trending') }} </a-menu-item>
-                    <a-menu-item key="recordTable"> <a-icon type="table" />{{ $t('video_detail.detailed_data') }} </a-menu-item>
-                    <a-menu-item key="zkCalc"> <a-icon type="calculator" />{{ $t('video_detail.zk_calc') }} </a-menu-item>
-                    <a-menu-item key="recordSaver"> <a-icon type="download" />{{ $t('video_detail.data_download') }} </a-menu-item>
-                  </a-menu>
-                  <div style="margin-top: 8px; padding-left: 12px; border-bottom: 1px solid #e8e8e8">
-                    <a-popover placement="bottomRight" trigger="click">
-                      <a-button>
-                        <a-icon type="filter" /> {{ $store.getters.clientMode === 'MOBILE' ? '' : $t('data_selection') }}
-                      </a-button>
-                      <div slot="content">
-                        <a-spin :spinning="isLoadingVideoRecords">
-                          <div style="margin-bottom: 12px">
-                            <a-checkbox
-                              v-model="enableCurrentVideoRecords"
-                              @change="enableCurrentVideoRecordsCheckboxChangeHandler"
-                              style="margin-bottom: 4px"
-                            >{{ $t('recent_data') }}</a-checkbox>
-                            <div style="margin-bottom: 4px">
-                              {{ $t('data_total_already_loaded_prompt', { total: currentVideoRecordsTotalCount, loaded: currentVideoRecords.length }) }}
-                            </div>
-                            <div>
-                              <a-button
-                                type="link"
-                                size="small"
-                                :disabled="currentVideoRecordsTotalLoaded"
-                                @click="getCurrentVideoRecordsTotal(aid)"
-                              >{{ $t('load_all') }}</a-button>
-                              <a-button
-                                type="link"
-                                size="small"
-                                @click="updateCurrentVideoRecords(aid)"
-                              >{{ $t('refresh_data') }}</a-button>
-                            </div>
-                          </div>
-                        </a-spin>
-                      </div>
-                    </a-popover>
-                  </div>
-                </div>
-                <div v-show="currentDataCategory.indexOf('recordChart') !== -1">
-                  <template v-if="recordChartEnterCount">
-                    <a-alert type="info" banner style="margin-bottom: 12px" closable>
-                      <template slot="message">
-                        <i18n path="compare_banner">
-                          <a-popover place="add_to_compare_list" placement="bottom">
-                            <template slot="content">
-                              <template v-if="inVideoCompareList">
-                                {{ $t('compare_banner_added_click_to') }}<a @click="removeFromVideoCompareListHandler">{{ $t('compare_banner_added_click_to_remove') }}</a>
-                              </template>
-                              <template v-else>
-                                {{ $t('compare_banner_click_to') }}<a @click="addToVideoCompareListHandler">{{ $t('compare_banner_click_to_add') }}</a>
-                              </template>
+            <a-spin v-else :spinning="isLoadingVideoRecords">
+              <div v-show="currentDataCategory.indexOf('recordChart') !== -1">
+                <template v-if="recordChartEnterCount">
+                  <a-alert type="info" banner style="margin-bottom: 12px" closable>
+                    <template slot="message">
+                      <i18n path="compare_banner">
+                        <a-popover place="add_to_compare_list" placement="bottom">
+                          <template slot="content">
+                            <template v-if="inVideoCompareList">
+                              {{ $t('compare_banner_added_click_to') }}<a @click="removeFromVideoCompareListHandler">{{ $t('compare_banner_added_click_to_remove') }}</a>
                             </template>
-                            <a>{{ $t('add_to_compare_list') }}</a>
-                          </a-popover>
-                          <router-link place="compare_tool" to="/tool/compare">{{ $t('compare_tool') }}</router-link>
-                        </i18n>
-                      </template>
-                    </a-alert>
-                    <tdd-video-history-line-chart :videoRecords="videoRecords" :pubdate="video ? video.pubdate : 0" />
-                  </template>
-                </div>
-                <div v-show="currentDataCategory.indexOf('recordTable') !== -1">
-                  <video-detail-history-table :video-records="videoRecords" />
-                </div>
-                <div v-show="currentDataCategory.indexOf('zkCalc') !== -1">
-                  <tdd-video-record-zk-calc :video-records="videoRecords" :page="video ? video.videos : 1" :pubdate="video ? video.pubdate : null" />
-                </div>
-                <div v-show="currentDataCategory.indexOf('recordSaver') !== -1">
-                  <tdd-video-record-saver :video-records="videoRecords" />
-                </div>
-              </a-spin>
-            </div>
+                            <template v-else>
+                              {{ $t('compare_banner_click_to') }}<a @click="addToVideoCompareListHandler">{{ $t('compare_banner_click_to_add') }}</a>
+                            </template>
+                          </template>
+                          <a>{{ $t('add_to_compare_list') }}</a>
+                        </a-popover>
+                        <router-link place="compare_tool" to="/tool/compare">{{ $t('compare_tool') }}</router-link>
+                      </i18n>
+                    </template>
+                  </a-alert>
+                  <tdd-video-history-line-chart :videoRecords="videoRecords" :pubdate="video ? video.pubdate : 0" />
+                </template>
+              </div>
+              <div v-show="currentDataCategory.indexOf('recordTable') !== -1">
+                <video-detail-history-table :video-records="videoRecords" />
+              </div>
+              <div v-show="currentDataCategory.indexOf('zkCalc') !== -1">
+                <tdd-video-record-zk-calc :video-records="videoRecords" :page="video ? video.videos : 1" :pubdate="video ? video.pubdate : null" />
+              </div>
+              <div v-show="currentDataCategory.indexOf('recordSaver') !== -1">
+                <tdd-video-record-saver :video-records="videoRecords" />
+              </div>
+            </a-spin>
+          </div>
+          <div v-if="videoLogEntered" v-show="isVideoLogCategory">
+            <video-detail-log-table :aid="aid" />
           </div>
         </div>
       </div>
@@ -283,6 +288,7 @@
 
 <script>
 import VideoDetailHistoryTable from "./VideoDetailHistoryTable";
+import VideoDetailLogTable from "./VideoDetailLogTable";
 import TddVideoRecordSaver from "../../common/TddVideoRecordSaver";
 import TddVideoRecordZkCalc from "../../common/TddVideoRecordZkCalc";
 import TddVideoDescription from "../../common/TddVideoDescription";
@@ -296,6 +302,7 @@ export default {
   name: 'VideoDetail',
   components: {
     VideoDetailHistoryTable,
+    VideoDetailLogTable,
     TddVideoRecordSaver,
     TddVideoRecordZkCalc,
     TddVideoDescription,
@@ -319,6 +326,8 @@ export default {
       // video records related end
       currentDataCategory: ['recordChart'],
       recordChartEnterCount: 1,
+      // load the video log only once its tab is opened
+      videoLogEntered: false,
       // video compare list related
       inVideoCompareList: false,
     }
@@ -330,6 +339,12 @@ export default {
         records = records.concat(this.currentVideoRecords);
       }
       return recordsByTime(records);
+    },
+    hasVideoRecords: function () {
+      return !this.isLoadingCurrentVideoRecordsBrief && this.videoRecords.length > 0;
+    },
+    isVideoLogCategory: function () {
+      return this.currentDataCategory.indexOf('videoLog') !== -1;
     },
     isLoadingVideoRecords: function () {
       return this.isLoadingCurrentVideoRecordsBrief
@@ -372,6 +387,9 @@ export default {
     currentDataCategory: function () {
       if (this.currentDataCategory.indexOf('recordChart') !== -1) {
         this.recordChartEnterCount++;
+      }
+      if (this.currentDataCategory.indexOf('videoLog') !== -1) {
+        this.videoLogEntered = true;
       }
     },
     _clientMode: function () {
