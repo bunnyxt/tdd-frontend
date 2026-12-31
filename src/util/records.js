@@ -10,7 +10,3 @@ export function recordKey(record, index) {
 export function recordsByTime(records) {
   return [...(records || [])].sort((a, b) => a.added - b.added);
 }
-
-export function recentRecords(records, count) {
-  return recordsByTime(records).slice(-count);
-}

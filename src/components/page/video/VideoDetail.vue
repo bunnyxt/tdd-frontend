@@ -10,13 +10,6 @@
     "load_all": "加载全部",
     "refresh_data": "刷新数据",
     "data_total_already_loaded_prompt": "共{total}条，已加载{loaded}条",
-    "compare_banner": "新功能！想对比多个视频的历史趋势？将此视频{add_to_compare_list}，前往{compare_tool}进行比较",
-    "add_to_compare_list": "添加到对比列表",
-    "compare_tool": "视频对比工具",
-    "compare_banner_click_to": "点此",
-    "compare_banner_click_to_add": "添加",
-    "compare_banner_added_click_to": "已添加，点此",
-    "compare_banner_added_click_to_remove": "移除",
     "info_history": "信息变更"
   },
   "en": {
@@ -28,13 +21,6 @@
     "load_all": "Load All",
     "refresh_data": "Refresh",
     "data_total_already_loaded_prompt": "{total} records in total, {loaded} already loaded",
-    "compare_banner": "New feature! Wanna compare trending between videos? {add_to_compare_list}, then go to {compare_tool} for comparison.",
-    "add_to_compare_list": "Add this video to compare list",
-    "compare_tool": "video compare tool",
-    "compare_banner_click_to": "Click to ",
-    "compare_banner_click_to_add": "add",
-    "compare_banner_added_click_to": "Added, click to ",
-    "compare_banner_added_click_to_remove": "remove",
     "info_history": "Info History"
   }
 }
@@ -244,27 +230,11 @@
             </div>
             <a-spin v-else :spinning="isLoadingVideoRecords">
               <div v-show="currentDataCategory.indexOf('recordChart') !== -1">
-                <template v-if="recordChartEnterCount">
-                  <a-alert type="info" banner style="margin-bottom: 12px" closable>
-                    <template slot="message">
-                      <i18n path="compare_banner">
-                        <a-popover place="add_to_compare_list" placement="bottom">
-                          <template slot="content">
-                            <template v-if="inVideoCompareList">
-                              {{ $t('compare_banner_added_click_to') }}<a @click="removeFromVideoCompareListHandler">{{ $t('compare_banner_added_click_to_remove') }}</a>
-                            </template>
-                            <template v-else>
-                              {{ $t('compare_banner_click_to') }}<a @click="addToVideoCompareListHandler">{{ $t('compare_banner_click_to_add') }}</a>
-                            </template>
-                          </template>
-                          <a>{{ $t('add_to_compare_list') }}</a>
-                        </a-popover>
-                        <router-link place="compare_tool" to="/tool/compare">{{ $t('compare_tool') }}</router-link>
-                      </i18n>
-                    </template>
-                  </a-alert>
-                  <tdd-video-history-line-chart :videoRecords="videoRecords" :pubdate="video ? video.pubdate : 0" />
-                </template>
+                <tdd-video-history-line-chart
+                  v-if="recordChartEnterCount"
+                  :videoRecords="videoRecords"
+                  :pubdate="video ? video.pubdate : 0"
+                />
               </div>
               <div v-show="currentDataCategory.indexOf('recordTable') !== -1">
                 <video-detail-history-table :video-records="videoRecords" />
@@ -296,7 +266,7 @@ import TddVideoActionBar from "../../common/TddVideoActionBar";
 import TddVideoDataBlock from "@/components/common/TddVideoDataBlock";
 import TddVideoHistoryLineChart from "@/components/chart/TddVideoHistoryLineChart";
 import VideoDetailVideoIdLink from "@/components/page/video/VideoDetailVideoIdLink";
-import { recordsByTime, recentRecords } from '@/util/records';
+import { recordsByTime } from '@/util/records';
 
 export default {
   name: 'VideoDetail',
@@ -328,8 +298,6 @@ export default {
       recordChartEnterCount: 1,
       // load the video log only once its tab is opened
       videoLogEntered: false,
-      // video compare list related
-      inVideoCompareList: false,
     }
   },
   computed: {
@@ -379,7 +347,6 @@ export default {
     aid: function(newAid) {
       this.getVideoInfo(newAid);
       this.initCurrentVideoRecords(newAid);
-      this.initVideoCompareListRelated(newAid);
     },
     videoRecords: function() {
 
@@ -483,40 +450,6 @@ export default {
     videoMemberNameClickHandler: function (mid) {
       this.$router.push('/member/' + mid);
     },
-    addToVideoCompareListHandler: function () {
-      const videoCompareListString = localStorage.getItem('videoCompareList') || '[]';
-      const videoCompareList = JSON.parse(videoCompareListString);
-      const newVideo = {
-        aid: this.aid,
-        video: this.video,
-        // records: [],
-        records: recentRecords(this.videoRecords, 200),
-        config: {
-          title: `av${this.aid}`,
-          props: ['view'],
-        },
-      }
-      const newVideoCompareList = [...videoCompareList.filter(video => video.aid !== newVideo.aid), newVideo];
-      localStorage.setItem('videoCompareList', JSON.stringify(newVideoCompareList));
-      this.inVideoCompareList = true;
-    },
-    removeFromVideoCompareListHandler: function () {
-      const videoCompareListString = localStorage.getItem('videoCompareList') || '[]';
-      const videoCompareList = JSON.parse(videoCompareListString);
-      const newVideoCompareList = videoCompareList.filter(video => video.aid !== this.aid);
-      localStorage.setItem('videoCompareList', JSON.stringify(newVideoCompareList));
-      this.inVideoCompareList = false;
-    },
-    initVideoCompareListRelated: function (aid) {
-      const videoCompareListString = localStorage.getItem('videoCompareList');
-      if (videoCompareListString) {
-        const videoCompareList = JSON.parse(videoCompareListString);
-        this.inVideoCompareList = !!videoCompareList.find(x => x.aid === aid);
-      } else {
-        localStorage.setItem('videoCompareList', '[]');
-        this.inVideoCompareList = false;
-      }
-    },
     enableCurrentVideoRecordsCheckboxChangeHandler: function () {
       if (this.videoRecords.length === 0) {
         this.enableCurrentVideoRecords = true;
@@ -526,7 +459,6 @@ export default {
   created: function() {
     this.getVideoInfo(this.aid, true);
     this.initCurrentVideoRecords(this.aid);
-    this.initVideoCompareListRelated(this.aid);
   },
   mounted: function () {
 

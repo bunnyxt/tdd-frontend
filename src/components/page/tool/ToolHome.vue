@@ -40,9 +40,6 @@
           <router-link to="/tool/ts">{{ $t('tool_info.ts.name') }}</router-link>{{ $t('colon') }}{{ $t('tool_info.ts.brief_intro') }}
         </li>
         <li>
-          <router-link to="/tool/compare">{{ $t('tool_info.compare.name') }}</router-link>{{ $t('colon') }}{{ $t('tool_info.compare.brief_intro') }}
-        </li>
-        <li>
           <router-link to="/tool/text-abid-description-replacement">{{ $t('tool_info.text-abid-description-replacement.name') }}</router-link>{{ $t('colon') }}{{ $t('tool_info.text-abid-description-replacement.brief_intro') }}
         </li>
       </ul>

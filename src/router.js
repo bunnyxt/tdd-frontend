@@ -16,7 +16,6 @@ const BiliApi = () => import('./components/page/tool/BiliApi');
 const ZkCalc = () => import('./components/page/tool/ZkCalc');
 const AidBvidConvert = () => import('./components/page/tool/AidBvidConvert');
 const TsConvert = () => import('./components/page/tool/TsConvert');
-const VideoCompare = () => import('./components/page/tool/VideoCompare');
 const TextAbidDescriptionReplacement = () => import('./components/page/tool/TextAbidDescriptionReplacement');
 const NewYearVideoRecordSnapshot = () => import('./components/page/datasets/NewYearVideoRecordSnapshot');
 const AboutHome = () => import('./components/page/about/AboutHome');
@@ -93,9 +92,6 @@ export default new VueRouter({
     }, {
       path: '/tool/ts',
       component: TsConvert,
-    }, {
-      path: '/tool/compare',
-      component: VideoCompare,
     }, {
       path: '/tool/text-abid-description-replacement',
       component: TextAbidDescriptionReplacement,
